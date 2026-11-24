@@ -7,9 +7,9 @@ Build an inspectable codebase retrieval baseline and establish a hand-labeled ev
 ## Tasks
 
 - [ ] Choose a small public codebase for the baseline corpus.
-- [ ] Implement code-aware parsing with tree-sitter.
-- [ ] Chunk functions, classes, modules, and comments with source metadata.
-- [ ] Implement BM25 retrieval.
+- [x] Implement code-aware parsing for Python and bounded module chunking for other supported languages.
+- [x] Chunk functions, classes, modules, and comments with source metadata.
+- [x] Implement BM25 retrieval.
 - [ ] Add sentence-transformers dense retrieval.
 - [ ] Combine sparse and dense retrieval with a documented fusion method.
 - [ ] Add a cross-encoder reranker experiment.

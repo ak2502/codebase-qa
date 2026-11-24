@@ -17,6 +17,20 @@ ruff format --check .
 ruff check .
 ```
 
+## Retrieval CLI
+
+Index a repository:
+
+```bash
+codebase-qa index /path/to/repository --output index.json
+```
+
+Retrieve the most relevant source chunks:
+
+```bash
+codebase-qa retrieve "How does authentication work?" --repository /path/to/repository
+```
+
 ## Project Structure
 
 - `src/` - application code

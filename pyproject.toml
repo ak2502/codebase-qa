@@ -21,9 +21,16 @@ dependencies = [
   "matplotlib",
 ]
 
+[project.scripts]
+codebase-qa = "codebase_qa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.ruff]
 line-length = 88
 target-version = "py311"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
