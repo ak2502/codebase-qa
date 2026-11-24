@@ -40,3 +40,10 @@ codebase-qa retrieve "How does authentication work?" --repository /path/to/repos
 - `notebooks/` - experiments
 - `WEEK1.md` - first implementation milestone
 - `references.md` - source notes and reading list
+- `AGENT.md` - repository context and agent rules
+- `docs/` - design, evaluation, and decision records
+
+## Initial Corpus
+
+Redis is the target codebase for the baseline. The corpus is cloned locally under
+`data/redis/` and is gitignored.

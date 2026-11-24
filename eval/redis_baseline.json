@@ -1,0 +1,72 @@
+[
+  {
+    "question": "How does Redis expire a key?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis handle active expiration?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis implement lazy expiration?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis look up a key from the dictionary?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis implement RDB persistence?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis process a command?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis implement replication?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis implement AOF persistence?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis evict keys under memory pressure?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis execute a Lua script?",
+    "reference_answer": "",
+    "expected_files": [],
+    "expected_lines": [],
+    "difficulty": "baseline"
+  }
+]
