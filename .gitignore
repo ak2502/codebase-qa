@@ -9,4 +9,3 @@ __pycache__/
 data/
 chroma/
 notebooks/.ipynb_checkpoints/
-eval/
