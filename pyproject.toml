@@ -1,0 +1,29 @@
+[project]
+name = "codebase-qa"
+version = "0.1.0"
+description = "Retrieval-augmented codebase question answering"
+requires-python = ">=3.11"
+dependencies = [
+  "langgraph",
+  "langchain",
+  "langchain-community",
+  "sentence-transformers",
+  "rank-bm25",
+  "chromadb",
+  "tree-sitter",
+  "langfuse",
+  "fastapi",
+  "uvicorn",
+  "pytest",
+  "ruff",
+  "python-dotenv",
+  "pandas",
+  "matplotlib",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
