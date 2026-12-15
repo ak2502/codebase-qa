@@ -11,6 +11,7 @@ dependencies = [
   "rank-bm25",
   "chromadb",
   "tree-sitter",
+  "tree-sitter-language-pack",
   "langfuse",
   "fastapi",
   "uvicorn",

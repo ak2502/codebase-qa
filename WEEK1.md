@@ -7,15 +7,16 @@ Build an inspectable codebase retrieval baseline and establish a hand-labeled ev
 ## Tasks
 
 - [ ] Choose a small public codebase for the baseline corpus.
-- [x] Implement code-aware parsing for Python and bounded module chunking for other supported languages.
-- [x] Chunk functions, classes, modules, and comments with source metadata.
+- [ ] Verify Tree-sitter grammar downloads and syntax-aware chunking against the Redis C corpus.
+- [x] Chunk Python functions/classes and preserve source metadata for supported-language chunks.
 - [x] Implement BM25 retrieval.
-- [ ] Add sentence-transformers dense retrieval.
-- [ ] Combine sparse and dense retrieval with a documented fusion method.
+- [x] Add an injectable sentence-transformers embedder and Chroma vector store.
+- [x] Combine sparse and dense retrieval with reciprocal-rank fusion.
 - [ ] Add a cross-encoder reranker experiment.
 - [ ] Implement the LangGraph retrieve-grade-rewrite-answer flow.
-- [ ] Create 50-100 hand-labeled questions.
-- [ ] Record an expected source file or span for every question.
+- [x] Add a cited-answer pipeline with extractive default and OpenAI-compatible generator.
+- [ ] Hand-label 10 baseline questions with expected source files/spans and reference answers.
+- [ ] Expand the set to 50-100 hand-labeled questions for the evaluation checkpoint.
 - [ ] Add `question`, `answer`, `contexts`, and `reference` fields to the evaluation schema.
 - [ ] Add baseline context-recall and answer-inspection metrics.
 - [ ] Add Ragas faithfulness and relevancy metrics after the baseline is stable.

@@ -5,6 +5,7 @@
 - **Sentence Transformers**: [Documentation](https://sbert.net/). Embeddings and cross-encoder reranking.
 - **rank_bm25**: [Repository](https://github.com/dorianbrown/rank_bm25). Sparse retrieval for a hybrid search baseline.
 - **tree-sitter**: [Documentation](https://tree-sitter.github.io). Code-aware chunking for functions and classes.
+- **tree-sitter-language-pack**: [Documentation](https://docs.tree-sitter-language-pack.xberg.io). Python API for multi-language parsing and syntax-aware chunks.
 - **Aider**: [Repo Map Write-up](https://aider.chat/docs/represent-build-context.html). Repository representation and context selection.
 - **Ragas**: [arXiv:2309.15217](https://arxiv.org/pdf/2309.15217). Faithfulness, context recall, context precision, and answer relevancy.
 - **BEIR**: Retrieval benchmark methodology and dataset design.

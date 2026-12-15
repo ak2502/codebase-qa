@@ -17,12 +17,13 @@ Build and evaluate a codebase question-answering system. The initial target corp
 
 ```bash
 source .venv/bin/activate
-uv pip install -e .
+uv pip install .
 pytest
 ruff format --check .
 ruff check .
 codebase-qa index /path/to/repository
 codebase-qa retrieve "How does key expiration work?" --repository /path/to/repository
+codebase-qa answer "How does key expiration work?" --repository /path/to/repository
 ```
 
 ## Rules
@@ -40,9 +41,9 @@ codebase-qa retrieve "How does key expiration work?" --repository /path/to/repos
 The baseline pipeline is:
 
 1. Discover supported source files.
-2. Chunk Python with AST boundaries; use bounded module chunks elsewhere.
-3. Index sparse BM25 retrieval and source metadata.
-4. Retrieve a top-k candidate set.
-5. Ground an answer in the cited chunks.
+2. Chunk Python with AST boundaries and other supported languages with tree-sitter.
+3. Index sparse BM25 and, optionally, sentence-transformer vectors in Chroma.
+4. Fuse sparse and dense top-k candidates when dense retrieval is configured.
+5. Ground an extractive or model-generated answer in cited chunks.
 
 Later checkpoints may add embeddings, reranking, LangGraph, Langfuse, and serving backends.

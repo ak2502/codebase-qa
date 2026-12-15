@@ -4,6 +4,8 @@ import ast
 from dataclasses import dataclass
 from pathlib import Path
 
+from tree_sitter_language_pack import Feature, ProcessConfig, process
+
 SUPPORTED_EXTENSIONS = {
     ".py": "python",
     ".js": "javascript",
@@ -70,7 +72,48 @@ def chunk_file(root: str | Path, path: str | Path) -> list[CodeChunk]:
 
     if path.suffix == ".py":
         return _chunk_python(relative, source)
-    return _chunk_module(relative, source)
+    return _chunk_tree_sitter(relative, source, SUPPORTED_EXTENSIONS[path.suffix])
+
+
+def _chunk_tree_sitter(
+    relative: str, source: str, language: str, max_chunk_bytes: int = 1800
+) -> list[CodeChunk]:
+    result = process(
+        source,
+        ProcessConfig(
+            language=language,
+            chunk_max_size=max_chunk_bytes,
+            features=[Feature.STRUCTURE],
+        ),
+    )
+    chunks: list[CodeChunk] = []
+    for index, chunk in enumerate(result.chunks):
+        start_line = chunk.start_line + 1
+        end_line = chunk.end_line + 1
+        metadata = chunk.metadata
+        symbols = metadata.symbols_defined if metadata is not None else []
+        node_types = metadata.node_types if metadata is not None else []
+        kind = _node_kind(node_types)
+        name = symbols[0] if symbols else Path(relative).name
+        chunks.append(
+            CodeChunk(
+                id=f"{relative}:{start_line}-{end_line}:{index}",
+                path=relative,
+                start_line=start_line,
+                end_line=end_line,
+                kind=kind,
+                name=name,
+                text=chunk.content,
+            )
+        )
+    return chunks
+
+
+def _node_kind(node_types: list[str]) -> str:
+    for kind in ("function", "class", "method", "struct", "enum", "interface"):
+        if any(kind in node_type for node_type in node_types):
+            return kind
+    return "code"
 
 
 def _chunk_python(relative: str, source: str) -> list[CodeChunk]:

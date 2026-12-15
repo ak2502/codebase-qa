@@ -5,8 +5,11 @@ __pycache__/
 .ruff_cache/
 *.py[cod]
 *.egg-info/
+build/
 .DS_Store
 data/
 .tools/
 chroma/
+.codebase-qa/
+.codebase-qa-index.json
 notebooks/.ipynb_checkpoints/
