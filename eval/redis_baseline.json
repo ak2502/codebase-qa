@@ -1,72 +1,112 @@
 [
   {
     "question": "How does Redis expire a key?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "Redis expiration is both lazy and active. On access, lookupKey() calls expireIfNeeded(); an expired key is treated as missing and, where deletion is allowed, removed and propagated. Independently, activeExpireCycleTryExpire() deletes expired entries found by active sampling. Replicas generally follow expiration deletions propagated by the master.",
+    "expected_files": ["src/db.c", "src/expire.c"],
+    "expected_lines": [
+      {"path": "src/db.c", "start_line": 302, "end_line": 329},
+      {"path": "src/db.c", "start_line": 3143, "end_line": 3211},
+      {"path": "src/expire.c", "start_line": 40, "end_line": 53}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis handle active expiration?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "activeExpireCycle() incrementally scans databases and samples keys that have expiration metadata. Expired samples are deleted by activeExpireCycleTryExpire(). Fast and slow cycles have separate time limits; the scan repeats when the estimated stale-key percentage is high and carries progress across calls, balancing cleanup work against CPU use.",
+    "expected_files": ["src/expire.c"],
+    "expected_lines": [
+      {"path": "src/expire.c", "start_line": 40, "end_line": 53},
+      {"path": "src/expire.c", "start_line": 303, "end_line": 455}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis implement lazy expiration?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "Lazy expiration is checked during key lookup. lookupKey() calls expireIfNeeded() for a found key; if it is expired, the lookup returns it as absent. On a primary, deletion is normally performed and propagated, subject to flags and paused actions. Read-only replicas can report an expired key as missing without deleting it locally, preserving master-driven consistency.",
+    "expected_files": ["src/db.c"],
+    "expected_lines": [
+      {"path": "src/db.c", "start_line": 302, "end_line": 329},
+      {"path": "src/db.c", "start_line": 3143, "end_line": 3211}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis look up a key from the dictionary?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "lookupKey() calls dbFindByLink() to find the value in the database key store. If a value is found, it checks expiration and may treat the key as absent. It then updates access metadata when appropriate and updates hit/miss statistics and key-miss notifications. lookupKeyRead() and lookupKeyWrite() wrap this common path with read or write semantics.",
+    "expected_files": ["src/db.c"],
+    "expected_lines": [
+      {"path": "src/db.c", "start_line": 302, "end_line": 360},
+      {"path": "src/db.c", "start_line": 363, "end_line": 394}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis implement RDB persistence?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "RDB persistence writes a snapshot stream. rdbSaveRio() writes the format header and auxiliary information, then iterates databases through rdbSaveDb(). Each database writes its selection and sizing metadata and serializes key/value pairs with rdbSaveKeyValuePair(). The stream ends with an EOF opcode and checksum; file and background-save wrappers handle writing the stream to a file.",
+    "expected_files": ["src/rdb.c"],
+    "expected_lines": [
+      {"path": "src/rdb.c", "start_line": 2050, "end_line": 2120},
+      {"path": "src/rdb.c", "start_line": 2156, "end_line": 2200},
+      {"path": "src/rdb.c", "start_line": 2238, "end_line": 2316}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis process a command?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "processCommand() resolves the command, checks basic validity and applicable policy such as authentication, ACLs, cluster routing, and memory limits, then dispatches execution through call(). call() invokes the command procedure and handles statistics and propagation of resulting changes to AOF and replicas. The exact path has additional branches for blocked clients, transactions, modules, and scripts.",
+    "expected_files": ["src/server.c"],
+    "expected_lines": [
+      {"path": "src/server.c", "start_line": 4223, "end_line": 4325},
+      {"path": "src/server.c", "start_line": 4440, "end_line": 4475},
+      {"path": "src/server.c", "start_line": 4761, "end_line": 4920},
+      {"path": "src/server.c", "start_line": 4943, "end_line": 4965}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis implement replication?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "Redis propagates write commands to replicas as a RESP command stream. replicationFeedSlaves() selects the target database when needed and appends the command to the shared replication buffer/backlog for replica clients. Replication also uses RDB snapshots for full synchronization; partial resynchronization can reuse the replication history when the replica's offset is still available.",
+    "expected_files": ["src/replication.c", "src/server.c", "src/rdb.c"],
+    "expected_lines": [
+      {"path": "src/server.c", "start_line": 3881, "end_line": 3886},
+      {"path": "src/replication.c", "start_line": 673, "end_line": 755},
+      {"path": "src/replication.c", "start_line": 1028, "end_line": 1065},
+      {"path": "src/replication.c", "start_line": 1145, "end_line": 1185},
+      {"path": "src/replication.c", "start_line": 1230, "end_line": 1320},
+      {"path": "src/rdb.c", "start_line": 2156, "end_line": 2200}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis implement AOF persistence?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "For command-based AOF persistence, Redis propagates executed changes through feedAppendOnlyFile(). It adds a SELECT when the database changes, serializes the command in RESP form, and appends it to the in-memory AOF buffer, which is later flushed according to the configured policy. AOF rewrite and RDB preamble paths also exist, so this describes the command append path rather than every persistence mode.",
+    "expected_files": ["src/server.c", "src/aof.c"],
+    "expected_lines": [
+      {"path": "src/server.c", "start_line": 3881, "end_line": 3886},
+      {"path": "src/aof.c", "start_line": 1705, "end_line": 1745}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis evict keys under memory pressure?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "When maxmemory is configured, processCommand() calls performEvictions() before executing eligible commands. If memory exceeds the limit, performEvictions() chooses victims according to the configured policy: sampled LRU/LFU/LRM or TTL policies use an eviction pool, while random policies sample random keys. Policies may consider all keys or only keys with expiration metadata; noeviction reports failure instead of removing keys.",
+    "expected_files": ["src/server.c", "src/evict.c"],
+    "expected_lines": [
+      {"path": "src/server.c", "start_line": 4943, "end_line": 4965},
+      {"path": "src/evict.c", "start_line": 543, "end_line": 625},
+      {"path": "src/evict.c", "start_line": 636, "end_line": 725}
+    ],
     "difficulty": "baseline"
   },
   {
     "question": "How does Redis execute a Lua script?",
-    "reference_answer": "",
-    "expected_files": [],
-    "expected_lines": [],
+    "reference_answer": "EVAL and EVALSHA are handled by evalGenericCommand(). It validates the key count, resolves or creates the cached Lua function, prepares a script run context, and calls luaCallFunction() with KEYS and ARGV. luaCallFunction() populates those Lua tables and executes the function with lua_pcall(), handling errors and execution hooks. Redis commands invoked from Lua are routed through the Lua command bridge in script_lua.c.",
+    "expected_files": ["src/eval.c", "src/script_lua.c"],
+    "expected_lines": [
+      {"path": "src/eval.c", "start_line": 563, "end_line": 642},
+      {"path": "src/script_lua.c", "start_line": 879, "end_line": 1022},
+      {"path": "src/script_lua.c", "start_line": 1659, "end_line": 1725}
+    ],
     "difficulty": "baseline"
   }
 ]
