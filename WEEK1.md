@@ -16,9 +16,9 @@ Build an inspectable codebase retrieval baseline and establish a hand-labeled ev
 - [ ] Implement the LangGraph retrieve-grade-rewrite-answer flow.
 - [x] Add a cited-answer pipeline with extractive default and OpenAI-compatible generator.
 - [x] Hand-label 10 baseline questions with expected source files/spans and reference answers.
-- [ ] Expand the set to 50-100 hand-labeled questions for the evaluation checkpoint.
-- [ ] Add `question`, `answer`, `contexts`, and `reference` fields to the evaluation schema.
-- [ ] Add baseline context-recall and answer-inspection metrics.
+- [x] Expand the set to 50-100 hand-labeled questions for the evaluation checkpoint.
+- [x] Add `question`, `answer`, `contexts`, and `reference` fields to the evaluation schema.
+- [x] Add baseline context-recall and answer-inspection metrics.
 - [ ] Add Ragas faithfulness and relevancy metrics after the baseline is stable.
 - [ ] Record a Langfuse trace for each end-to-end run.
 - [ ] Add tests for parsing, chunk identity, retrieval, and fusion.

@@ -108,5 +108,299 @@
       {"path": "src/script_lua.c", "start_line": 1659, "end_line": 1725}
     ],
     "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis store commands queued between MULTI and EXEC?",
+    "reference_answer": "queueMultiCommand() moves the parsed pending command into the client's multi-state command array, grows that array when needed, and accumulates command flags and argument-size accounting for EXEC.",
+    "expected_files": ["src/multi.c"],
+    "expected_lines": [{"path": "src/multi.c", "start_line": 35, "end_line": 75}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "When does Redis abort a MULTI/EXEC transaction?",
+    "reference_answer": "execCommand() checks whether the transaction is active and whether WATCH state or a queueing error marked it dirty. A dirty transaction returns an abort or null response and discards its queued state; otherwise the queued commands are executed in order.",
+    "expected_files": ["src/multi.c"],
+    "expected_lines": [{"path": "src/multi.c", "start_line": 127, "end_line": 245}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does WATCH affect a Redis transaction?",
+    "reference_answer": "watchCommand() records keys that the client is watching. Writes to watched keys mark the transaction dirty, and EXEC checks that state to decide whether it can run the queued commands.",
+    "expected_files": ["src/multi.c"],
+    "expected_lines": [{"path": "src/multi.c", "start_line": 391, "end_line": 529}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis deliver a published message to channel subscribers?",
+    "reference_answer": "pubsubPublishMessageInternal() looks up matching channel subscriptions and sends the message to eligible subscribed clients, returning the receiver count. publishCommand() calls the publish path and replies with that count.",
+    "expected_files": ["src/pubsub.c"],
+    "expected_lines": [{"path": "src/pubsub.c", "start_line": 718, "end_line": 782}, {"path": "src/pubsub.c", "start_line": 869, "end_line": 878}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis enforce command permissions with ACLs?",
+    "reference_answer": "ACLCheckAllPerm() delegates to ACLCheckAllUserCommandPerm(), which checks the authenticated user's command and key permissions for the current command. A failed check is returned to the command-processing path for rejection.",
+    "expected_files": ["src/acl.c"],
+    "expected_lines": [{"path": "src/acl.c", "start_line": 1906, "end_line": 1975}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis validate a username and password?",
+    "reference_answer": "ACLCheckUserCredentials() finds the named user, checks whether the user is enabled, and verifies the supplied password against that user's configured password hashes before accepting the credentials.",
+    "expected_files": ["src/acl.c"],
+    "expected_lines": [{"path": "src/acl.c", "start_line": 1472, "end_line": 1528}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis encode string objects to save memory?",
+    "reference_answer": "tryObjectEncodingEx() inspects string contents and can replace eligible strings with compact integer or shared representations. It returns the original or an encoded object depending on the value and encoding conditions.",
+    "expected_files": ["src/object.c"],
+    "expected_lines": [{"path": "src/object.c", "start_line": 964, "end_line": 1025}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis parse RESP array commands from a client buffer?",
+    "reference_answer": "processMultibulkBuffer() reads the RESP array length and bulk-string arguments from the client's query buffer, validates protocol framing and lengths, and builds the pending command arguments as input becomes available.",
+    "expected_files": ["src/networking.c"],
+    "expected_lines": [{"path": "src/networking.c", "start_line": 3422, "end_line": 3620}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis process buffered client input?",
+    "reference_answer": "processInputBuffer() repeatedly examines buffered client data, chooses inline or multibulk parsing based on the protocol prefix, and sends complete pending commands into command processing while preserving incomplete input for later reads.",
+    "expected_files": ["src/networking.c"],
+    "expected_lines": [{"path": "src/networking.c", "start_line": 3848, "end_line": 4018}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis read command data from a client connection?",
+    "reference_answer": "readQueryFromClient() reads available bytes from the connection into the client's query buffer, handles read errors and client state, then invokes input-buffer processing so complete commands can be parsed and executed.",
+    "expected_files": ["src/networking.c"],
+    "expected_lines": [{"path": "src/networking.c", "start_line": 4053, "end_line": 4220}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does the Redis SET command create or replace a string key?",
+    "reference_answer": "setCommand() parses SET options, performs the write lookup and conditional checks, then stores the string value and applies requested expiration or return behavior.",
+    "expected_files": ["src/t_string.c"],
+    "expected_lines": [{"path": "src/t_string.c", "start_line": 432, "end_line": 479}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis increment or decrement an integer string value?",
+    "reference_answer": "incrDecrCommand() reads the current string value, parses it as an integer, checks for overflow, applies the requested delta, stores the new integer value, and returns it.",
+    "expected_files": ["src/t_string.c"],
+    "expected_lines": [{"path": "src/t_string.c", "start_line": 914, "end_line": 968}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does MSET write several Redis string keys?",
+    "reference_answer": "msetCommand() iterates over key/value argument pairs and writes each value into the selected database, replacing existing values as necessary; command-level propagation records the MSET operation.",
+    "expected_files": ["src/t_string.c"],
+    "expected_lines": [{"path": "src/t_string.c", "start_line": 798, "end_line": 822}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis synchronously delete a key from a database?",
+    "reference_answer": "dbSyncDelete() removes the key from the database key store and its expiration metadata synchronously, updates related bookkeeping, and reports whether a key was removed.",
+    "expected_files": ["src/db.c"],
+    "expected_lines": [{"path": "src/db.c", "start_line": 972, "end_line": 999}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does the Redis RENAME command move a value to a new key?",
+    "reference_answer": "renameCommand() validates the source and destination, obtains the source value, updates the destination and source entries, and emits the applicable keyspace events while preserving key metadata handled by the implementation.",
+    "expected_files": ["src/db.c"],
+    "expected_lines": [{"path": "src/db.c", "start_line": 2430, "end_line": 2518}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis SCAN return keys incrementally?",
+    "reference_answer": "scanCommand() parses a cursor and optional filters, scans a bounded portion of the keyspace, returns matching keys with a next cursor, and returns cursor zero when iteration is complete.",
+    "expected_files": ["src/db.c"],
+    "expected_lines": [{"path": "src/db.c", "start_line": 2271, "end_line": 2355}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis register a client blocked on keys?",
+    "reference_answer": "blockForKeys() records the keys in the client's blocking state, links the client into per-database key-to-client lists, records timeout and unblock behavior, and marks the client blocked so a later key-ready event can wake it.",
+    "expected_files": ["src/blocked.c"],
+    "expected_lines": [{"path": "src/blocked.c", "start_line": 393, "end_line": 451}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis wake clients waiting for a key to become ready?",
+    "reference_answer": "signalKeyAsReady() routes a key-ready event to signalKeyAsReadyLogic(), which queues eligible ready keys for deferred processing. handleClientsBlockedOnKeys() then revisits blocked clients and retries their commands when the key can satisfy them.",
+    "expected_files": ["src/blocked.c"],
+    "expected_lines": [{"path": "src/blocked.c", "start_line": 481, "end_line": 632}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis enable client-side caching tracking?",
+    "reference_answer": "enableTracking() applies the client's tracking options, such as redirection and broadcast prefixes, and stores tracking state used later to remember accessed keys and send invalidations when those keys change.",
+    "expected_files": ["src/tracking.c"],
+    "expected_lines": [{"path": "src/tracking.c", "start_line": 166, "end_line": 246}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How are Redis keyspace notification events dispatched?",
+    "reference_answer": "notifyKeyspaceEvent() delegates to notifyKeyspaceEventImpl(), which checks configured event classes and publishes matching notifications to the relevant keyspace and keyevent channels.",
+    "expected_files": ["src/notify.c"],
+    "expected_lines": [{"path": "src/notify.c", "start_line": 144, "end_line": 299}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis Cluster redirect a command sent to the wrong node?",
+    "reference_answer": "clusterRedirectClient() formats and sends the appropriate cluster redirection response for the requested hash slot, identifying the responsible node when available or reporting the applicable cluster state error.",
+    "expected_files": ["src/cluster.c"],
+    "expected_lines": [{"path": "src/cluster.c", "start_line": 1539, "end_line": 1568}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis load an RDB snapshot from a file?",
+    "reference_answer": "rdbLoad() opens and prepares the RDB input, creates the loading context, delegates decoding to the RDB stream loader, and reports load success or failure while cleaning up resources.",
+    "expected_files": ["src/rdb.c"],
+    "expected_lines": [{"path": "src/rdb.c", "start_line": 5367, "end_line": 5435}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis rewrite an append-only file into a compact sequence of commands?",
+    "reference_answer": "rewriteAppendOnlyFileRio() walks database contents and emits commands that recreate each key and value, using type-specific rewrite helpers. rewriteAppendOnlyFile() writes the generated stream to a temporary file and handles finalization and errors.",
+    "expected_files": ["src/aof.c"],
+    "expected_lines": [{"path": "src/aof.c", "start_line": 3140, "end_line": 3325}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "When can Redis partially resynchronize a reconnecting replica?",
+    "reference_answer": "masterTryPartialResynchronization() checks the requested replication ID and offset against the master's current or secondary replication history and backlog. If the requested stream range remains available, it accepts partial synchronization and continues from that offset; otherwise full synchronization is needed.",
+    "expected_files": ["src/replication.c"],
+    "expected_lines": [{"path": "src/replication.c", "start_line": 1028, "end_line": 1127}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "What does WAIT do after Redis has propagated writes to replicas?",
+    "reference_answer": "waitCommand() checks replica acknowledgements against the client's replication offset and requested replica count. If the requested acknowledgements are not yet available, it registers the client to wait until acknowledgements arrive or its timeout expires.",
+    "expected_files": ["src/replication.c"],
+    "expected_lines": [{"path": "src/replication.c", "start_line": 4964, "end_line": 4997}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis XADD append an entry to a stream?",
+    "reference_answer": "xaddCommand() parses the stream key, entry ID and field/value pairs, creates or updates the stream entry, applies trimming options when requested, emits notifications, and signals clients blocked waiting for stream data.",
+    "expected_files": ["src/t_stream.c"],
+    "expected_lines": [{"path": "src/t_stream.c", "start_line": 2809, "end_line": 2972}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis resolve a command name to its command definition?",
+    "reference_answer": "lookupCommandLogic() searches the command table using the supplied arguments and strictness mode, including command and subcommand resolution, and returns the matching redisCommand definition when found.",
+    "expected_files": ["src/server.c"],
+    "expected_lines": [{"path": "src/server.c", "start_line": 3731, "end_line": 3806}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis propagate a command to AOF and replicas?",
+    "reference_answer": "propagateNow() checks the propagation target flags, then forwards the command to feedAppendOnlyFile() for AOF and replicationFeedSlaves() for replicas as requested.",
+    "expected_files": ["src/server.c"],
+    "expected_lines": [{"path": "src/server.c", "start_line": 3860, "end_line": 3888}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does the Redis EXPIRE command attach a timeout to a key?",
+    "reference_answer": "expireCommand() parses the expiration duration and options, validates the target key, and applies the resulting expiration timestamp or relative timeout through the database expiration APIs.",
+    "expected_files": ["src/expire.c"],
+    "expected_lines": [{"path": "src/expire.c", "start_line": 691, "end_line": 741}, {"path": "src/expire.c", "start_line": 861, "end_line": 926}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does PERSIST remove a key's expiration?",
+    "reference_answer": "persistCommand() looks up the key, removes its expiration metadata when one exists, emits the relevant notification, and reports whether the key's TTL was actually cleared.",
+    "expected_files": ["src/expire.c"],
+    "expected_lines": [{"path": "src/expire.c", "start_line": 927, "end_line": 984}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis subscribe a client to a Pub/Sub channel?",
+    "reference_answer": "pubsubSubscribeChannel() adds the client to the channel's subscriber set and records the channel in the client's subscription state, then sends the subscription acknowledgement.",
+    "expected_files": ["src/pubsub.c"],
+    "expected_lines": [{"path": "src/pubsub.c", "start_line": 463, "end_line": 510}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis handle pattern-based Pub/Sub subscriptions?",
+    "reference_answer": "pubsubSubscribePattern() records the pattern subscription for the client and adds the client to the pattern subscription structure; published channels are matched against subscribed patterns during delivery.",
+    "expected_files": ["src/pubsub.c"],
+    "expected_lines": [{"path": "src/pubsub.c", "start_line": 587, "end_line": 622}, {"path": "src/pubsub.c", "start_line": 718, "end_line": 782}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis apply ZADD score and member updates?",
+    "reference_answer": "zaddCommand() parses score/member pairs and options, inserts or updates members in the sorted set, tracks whether members were added or changed, and returns the count or score response required by the selected options.",
+    "expected_files": ["src/t_zset.c"],
+    "expected_lines": [{"path": "src/t_zset.c", "start_line": 2195, "end_line": 2470}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis add members to a set with SADD?",
+    "reference_answer": "saddCommand() obtains or creates the set value, adds each supplied member, counts newly added members, and emits set/keyspace notifications when the set changes.",
+    "expected_files": ["src/t_set.c"],
+    "expected_lines": [{"path": "src/t_set.c", "start_line": 2206, "end_line": 2280}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis LPUSH insert values into a list?",
+    "reference_answer": "lpushCommand() parses the list key and values, creates or obtains the list, pushes the supplied elements at the head, and signals clients blocked waiting for list elements.",
+    "expected_files": ["src/t_list.c"],
+    "expected_lines": [{"path": "src/t_list.c", "start_line": 529, "end_line": 600}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis HSET write fields into a hash?",
+    "reference_answer": "hsetCommand() obtains or creates the hash, iterates over field/value pairs, updates those fields, counts newly created fields, and emits notifications for the changed hash.",
+    "expected_files": ["src/t_hash.c"],
+    "expected_lines": [{"path": "src/t_hash.c", "start_line": 4294, "end_line": 4375}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis generate a SHA identifier for a Lua script?",
+    "reference_answer": "sha1hex() computes the SHA-1 digest of the supplied script bytes and formats it as a hexadecimal identifier used by EVALSHA and the script cache.",
+    "expected_files": ["src/eval.c"],
+    "expected_lines": [{"path": "src/eval.c", "start_line": 89, "end_line": 135}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis apply a client-side tracking invalidation after a key changes?",
+    "reference_answer": "trackingHandlePendingKeyInvalidations() drains queued invalidations and sends invalidation messages to clients tracking the changed keys, including redirected clients when configured.",
+    "expected_files": ["src/tracking.c"],
+    "expected_lines": [{"path": "src/tracking.c", "start_line": 433, "end_line": 476}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis decode a length value in the RDB format?",
+    "reference_answer": "rdbLoadLenByRef() reads the encoded length marker from the RDB stream, distinguishes ordinary lengths from special encodings, and returns the decoded value while reporting whether it was encoded.",
+    "expected_files": ["src/rdb.c"],
+    "expected_lines": [{"path": "src/rdb.c", "start_line": 221, "end_line": 267}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis choose an RDB type for a stored value?",
+    "reference_answer": "rdbSaveObjectType() examines the Redis object's type and internal encoding and selects the corresponding RDB type opcode for serialization.",
+    "expected_files": ["src/rdb.c"],
+    "expected_lines": [{"path": "src/rdb.c", "start_line": 696, "end_line": 787}],
+    "difficulty": "baseline"
+  },
+  {
+    "question": "How does Redis decode an integer-encoded string from an RDB file?",
+    "reference_answer": "rdbLoadIntegerObject() decodes the integer encoding from the RDB stream and creates the corresponding Redis string object while tracking its memory and length information.",
+    "expected_files": ["src/rdb.c"],
+    "expected_lines": [{"path": "src/rdb.c", "start_line": 297, "end_line": 348}],
+    "difficulty": "intermediate"
+  },
+  {
+    "question": "How does Redis encode a string object as a RESP bulk string during AOF rewrite?",
+    "reference_answer": "rioWriteBulkObject() serializes an object as a RESP bulk string into the AOF rewrite stream, writing the length and payload in the required protocol format.",
+    "expected_files": ["src/aof.c"],
+    "expected_lines": [{"path": "src/aof.c", "start_line": 2260, "end_line": 2295}],
+    "difficulty": "intermediate"
   }
 ]
